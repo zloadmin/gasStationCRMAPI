@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\FiscalizationType;
+use App\Enums\PaymentType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -26,7 +26,7 @@ class StoreFiscalizationRequest extends FormRequest
     {
         return [
             'amount' => ['required', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
-            'type' => ['required', new Enum(FiscalizationType::class)],
+            'type' => ['required', new Enum(PaymentType::class)],
             'date' => ['required', 'date'],
         ];
     }

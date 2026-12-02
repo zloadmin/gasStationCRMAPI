@@ -12,6 +12,7 @@ class FuelArrivalControllerTest extends TestCase
     use RefreshDatabase;
 
     protected int $serviceId;
+
     protected int $secondServiceId;
 
     protected function setUp(): void
@@ -47,6 +48,8 @@ class FuelArrivalControllerTest extends TestCase
             'density' => 0.7500,
             'price_per_liter' => 65.50,
             'total_price' => 873333.33,
+            'transport_expenses' => 15000,
+            'payment_type' => 'cashless',
         ], $attributes));
     }
 
@@ -82,6 +85,8 @@ class FuelArrivalControllerTest extends TestCase
                         'density',
                         'price_per_liter',
                         'total_price',
+                        'transport_expenses',
+                        'payment_type',
                     ],
                 ],
                 'links',
@@ -120,7 +125,7 @@ class FuelArrivalControllerTest extends TestCase
         ]);
 
         $this->getJson(
-            '/api/fuel-arrivals?service_id=' . $this->secondServiceId
+            '/api/fuel-arrivals?service_id='.$this->secondServiceId
         )
             ->assertOk()
             ->assertJsonCount(1, 'data')
@@ -182,7 +187,11 @@ class FuelArrivalControllerTest extends TestCase
             'quantity_kg' => 10000,
             'density' => 0.7500,
             'price_per_liter' => 65.50,
+            'price_per_liter_cashless' => 65.50,
+            'price_per_liter_cash' => 65.50,
             'total_price' => 873333.33,
+            'transport_expenses' => 15000,
+            'payment_type' => 'cashless',
         ]);
 
         $response
@@ -190,13 +199,17 @@ class FuelArrivalControllerTest extends TestCase
             ->assertJsonPath('data.service.name', 'Дизельное топливо')
             ->assertJsonPath('data.quantity_kg', '10000.000')
             ->assertJsonPath('data.volume_liters', '13333.333')
-            ->assertJsonPath('data.density', '0.7500');
+            ->assertJsonPath('data.density', '0.7500')
+            ->assertJsonPath('data.transport_expenses', '15000.00')
+            ->assertJsonPath('data.payment_type', 'cashless');
 
         $this->assertDatabaseHas('fuel_arrivals', [
             'service_id' => $this->serviceId,
             'quantity_kg' => 10000,
             'volume_liters' => 13333.333,
             'density' => 0.7500,
+            'transport_expenses' => 15000,
+            'payment_type' => 'cashless',
         ]);
     }
 

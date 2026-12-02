@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FuelArrivalIndexRequest;
 use App\Http\Requests\StoreFuelArrivalRequest;
-
 use App\Http\Resources\FuelArrivalResource;
 use App\Models\FuelArrival;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +26,8 @@ class FuelArrivalController extends Controller
             'quantity_kg',
             'volume_liters',
             'total_price',
+            'transport_expenses',
+            'payment_type',
             'price_per_liter_cashless',
             'price_per_liter_cash',
             'created_at',
@@ -35,17 +36,17 @@ class FuelArrivalController extends Controller
 
         $query->when(
             $filters['date_from'] ?? null,
-            fn($query, $date) => $query->whereDate('date', '>=', $date)
+            fn ($query, $date) => $query->whereDate('date', '>=', $date)
         );
 
         $query->when(
             $filters['date_to'] ?? null,
-            fn($query, $date) => $query->whereDate('date', '<=', $date)
+            fn ($query, $date) => $query->whereDate('date', '<=', $date)
         );
 
         $query->when(
             $filters['service_id'] ?? null,
-            fn($query, $serviceId) => $query->where('service_id', $serviceId)
+            fn ($query, $serviceId) => $query->where('service_id', $serviceId)
         );
 
         return FuelArrivalResource::collection(
@@ -69,7 +70,6 @@ class FuelArrivalController extends Controller
      */
     public function store(StoreFuelArrivalRequest $request): FuelArrivalResource
     {
-
 
         $fuelArrival = FuelArrival::create($request->validated());
 
@@ -100,6 +100,4 @@ class FuelArrivalController extends Controller
 
         return response()->json(null, 204);
     }
-
-
 }

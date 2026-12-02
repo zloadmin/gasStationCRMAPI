@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Enums\FiscalizationType;
+use App\Enums\PaymentType;
 use App\Models\Fiscalization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,7 +40,7 @@ class FiscalizationControllerTest extends TestCase
         $this->actingAs($user)
             ->postJson(self::URL, [
                 'amount' => '1250.50',
-                'type' => FiscalizationType::Cashless->value,
+                'type' => PaymentType::Cashless->value,
                 'date' => '2026-11-25 14:30:00',
             ])
             ->assertCreated()
@@ -82,7 +82,7 @@ class FiscalizationControllerTest extends TestCase
     public function test_update_supports_partial_changes(): void
     {
         $user = User::factory()->create();
-        $fiscalization = Fiscalization::factory()->create(['type' => FiscalizationType::Cash]);
+        $fiscalization = Fiscalization::factory()->create(['type' => PaymentType::Cash]);
 
         $this->actingAs($user)
             ->patchJson(self::URL.'/'.$fiscalization->id, ['amount' => '99.99'])

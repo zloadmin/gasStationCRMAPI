@@ -2,8 +2,12 @@
 
 namespace App\Enums;
 
-enum FiscalizationType: string
+use App\Enums\Traits\HasValues;
+
+enum PaymentType: string
 {
+    use HasValues;
+
     case Cash = 'cash';
     case Cashless = 'cashless';
 }

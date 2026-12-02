@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\FiscalizationType;
+use App\Enums\PaymentType;
 use Database\Factories\FiscalizationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +25,7 @@ class Fiscalization extends Model
     {
         return [
             'amount' => 'decimal:2',
-            'type' => FiscalizationType::class,
+            'type' => PaymentType::class,
             'date' => 'datetime',
         ];
     }

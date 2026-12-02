@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('type');
             $table->dateTime('date');
             $table->timestamps();
-
             $table->index(['type', 'date']);
         });
     }

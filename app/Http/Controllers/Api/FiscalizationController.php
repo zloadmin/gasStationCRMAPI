@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\FiscalizationIndexRequest;
 use App\Http\Requests\StoreFiscalizationRequest;
 use App\Http\Requests\UpdateFiscalizationRequest;
 use App\Http\Resources\FiscalizationResource;
@@ -12,10 +13,30 @@ use Illuminate\Http\Response;
 
 class FiscalizationController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    public function index(FiscalizationIndexRequest $request): AnonymousResourceCollection
     {
+
+        $filters = $request->validated();
+
+        $query = Fiscalization::query()->orderByDesc('date')->orderByDesc('id');
+
+        $query->when(
+            $filters['date_from'] ?? null,
+            fn ($query, $date) => $query->whereDate('date', '>=', $date)
+        );
+
+        $query->when(
+            $filters['date_to'] ?? null,
+            fn ($query, $date) => $query->whereDate('date', '<=', $date)
+        );
+
+        $query->when(
+            $filters['type'] ?? null,
+            fn ($query, $type) => $query->where('type', $type)
+        );
+
         return FiscalizationResource::collection(
-            Fiscalization::query()->orderByDesc('date')->orderByDesc('id')->paginate(15)
+            $query->paginate($filters['per_page'] ?? 15)
         );
     }
 
