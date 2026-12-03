@@ -187,8 +187,6 @@ class FuelArrivalControllerTest extends TestCase
             'quantity_kg' => 10000,
             'density' => 0.7500,
             'price_per_liter' => 65.50,
-            'price_per_liter_cashless' => 65.50,
-            'price_per_liter_cash' => 65.50,
             'total_price' => 873333.33,
             'transport_expenses' => 15000,
             'payment_type' => 'cashless',

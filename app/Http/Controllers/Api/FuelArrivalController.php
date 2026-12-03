@@ -8,6 +8,7 @@ use App\Http\Requests\StoreFuelArrivalRequest;
 use App\Http\Resources\FuelArrivalResource;
 use App\Models\FuelArrival;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class FuelArrivalController extends Controller
 {
@@ -18,6 +19,7 @@ class FuelArrivalController extends Controller
     {
         $filters = $request->validated();
 
+
         $query = FuelArrival::query()->with('service');
         $query->select([
             'id',
@@ -26,10 +28,9 @@ class FuelArrivalController extends Controller
             'quantity_kg',
             'volume_liters',
             'total_price',
-            'transport_expenses',
             'payment_type',
-            'price_per_liter_cashless',
-            'price_per_liter_cash',
+            'price_per_liter',
+            'transportation_costs',
             'created_at',
             'updated_at',
         ]);
@@ -47,6 +48,12 @@ class FuelArrivalController extends Controller
         $query->when(
             $filters['service_id'] ?? null,
             fn ($query, $serviceId) => $query->where('service_id', $serviceId)
+        );
+
+
+        $query->when(
+            $filters['payment_type'] ?? null,
+            fn ($query, $payment_type) => $query->where('payment_type', $payment_type)
         );
 
         return FuelArrivalResource::collection(

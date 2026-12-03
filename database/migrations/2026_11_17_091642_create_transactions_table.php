@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PaymentType;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -58,8 +59,7 @@ return new class extends Migration
 
 
             // fuel_arrival table data
-            $table->decimal('fuel_arrival_price_per_liter_cashless', 14)->nullable();
-            $table->decimal('fuel_arrival_price_per_liter_cash', 14)->nullable();
+            $table->enum('payment_type', PaymentType::values());
             $table->decimal('fuel_arrival_price_per_liter', 14)->nullable();
 
             // profit calc

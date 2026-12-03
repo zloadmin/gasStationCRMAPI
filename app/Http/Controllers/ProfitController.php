@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfitRequest;
 use App\Services\ProfitService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class ProfitController extends Controller
 {
@@ -14,6 +15,7 @@ class ProfitController extends Controller
 
     public function index(ProfitRequest $request): JsonResponse
     {
+
         $data = $this->profitService->get(
             $request->validated()
         );

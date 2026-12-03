@@ -65,6 +65,11 @@ class TransactionController extends Controller
             $filters['id'] ?? null,
             fn(Builder $q, $id) => $q->where('id', $id)
         );
+        // Payment type
+        $query->when(
+            $filters['payment_type'] ?? null,
+            fn(Builder $q, $payment_type) => $q->where('payment_type', $payment_type)
+        );
 
 
         return TransactionResource::collection(

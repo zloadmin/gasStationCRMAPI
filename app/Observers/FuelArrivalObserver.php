@@ -8,11 +8,19 @@ use App\Models\FuelArrival;
 
 class FuelArrivalObserver
 {
+    public function creating(FuelArrival $fuelArrival): void
+    {
+        $fuelArrival->setPricePerLiter();
+    }
     public function created(FuelArrival $fuelArrival): void
     {
         SynchronizeFuelArrivals::dispatch();
     }
 
+    public function updating(FuelArrival $fuelArrival): void
+    {
+        $fuelArrival->setPricePerLiter();
+    }
     public function updated(FuelArrival $fuelArrival): void
     {
         SynchronizeFuelArrivals::dispatch();

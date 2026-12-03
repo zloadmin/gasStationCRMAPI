@@ -2,6 +2,7 @@
 
 namespace App\Services\Usrbb;
 
+use App\Enums\PaymentType;
 use App\Models\Terminal;
 use App\Models\TerminalService;
 use App\Models\Transaction;
@@ -102,15 +103,18 @@ class TransactionSynchronizer
                 'approved'            => (bool)($row['approved'] ?? false),
                 'user_id'             => $row['user_id'] ?? null,
                 'remote_created_at'   => $this->parseDate($row['created_at'] ?? null)?->toDateTimeString(),
+
+                // todo: maybe we need change
+                'payment_type'        => ($row['printed'] ?? false) ? PaymentType::Cashless : PaymentType::Cash,
             ]
         );
         // update date from full request, better create new method
         if (isset($row['service']['service']['id'])) {
             Transaction::findOrFail($row['id'])->update([
-                'parsed_full' => true,
-                'service_id'          => $row['service']['service']['id'] ?? null,
-                'service_json'        => isset($row['service']['service']['id']) ? $row['service'] : null,
-                'data'                => $row['data'] ?? null,
+                'parsed_full'  => true,
+                'service_id'   => $row['service']['service']['id'] ?? null,
+                'service_json' => isset($row['service']['service']['id']) ? $row['service'] : null,
+                'data'         => $row['data'] ?? null,
             ]);
         }
     }

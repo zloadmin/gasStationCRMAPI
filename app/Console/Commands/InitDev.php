@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\PaymentType;
 use App\Models\FuelArrival;
 use App\Models\Service;
 use App\Models\User;
@@ -80,8 +81,9 @@ class InitDev extends Command
             'quantity_kg' => 10000.000,
             'volume_liters' => 10000.000,
             'total_price' => 500000.00,
-            'price_per_liter_cashless' => 50.00,
-            'price_per_liter_cash' => 45.00,
+            'price_per_liter' => 50.00,
+            'payment_type' => PaymentType::Cash,
+            'transportation_costs' => 100,
         ]);
 
         FuelArrival::create([
@@ -90,8 +92,30 @@ class InitDev extends Command
             'quantity_kg' => 100000.000,
             'volume_liters' => 100000.000,
             'total_price' => 6000000.00,
-            'price_per_liter_cashless' => 60.00,
-            'price_per_liter_cash' => 58.00,
+            'price_per_liter' => 55.00,
+            'payment_type' => PaymentType::Cash,
+            'transportation_costs' => 200,
+        ]);
+        FuelArrival::create([
+            'date' => '2026-01-31 21:00:00',
+            'service_id' => 182,
+            'quantity_kg' => 10000.000,
+            'volume_liters' => 10000.000,
+            'total_price' => 500000.00,
+            'price_per_liter' => 51.00,
+            'payment_type' => PaymentType::Cashless,
+            'transportation_costs' => 300,
+        ]);
+
+        FuelArrival::create([
+            'date' => '2026-02-01 00:00:00',
+            'service_id' => 183,
+            'quantity_kg' => 100000.000,
+            'volume_liters' => 100000.000,
+            'total_price' => 6000000.00,
+            'price_per_liter' => 56.00,
+            'payment_type' => PaymentType::Cashless,
+            'transportation_costs' => 400,
         ]);
     }
 }

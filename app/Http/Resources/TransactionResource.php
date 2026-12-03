@@ -40,7 +40,7 @@ class TransactionResource extends JsonResource
                     'price_per_liter' => $this->fuelArrival?->price_per_liter,
                 ];
             }),
-
+            'fuel_arrival_id' => $this->fuel_arrival_id,
 
             'fuel_arrival_price_per_liter'      => $this->fuel_arrival_price_per_liter,
 
@@ -69,6 +69,7 @@ class TransactionResource extends JsonResource
             'user_id' => $this->user_id,
 
             'remote_created_at' => $this->remote_created_at,
+            'payment_type' => $this->payment_type->value,
 
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

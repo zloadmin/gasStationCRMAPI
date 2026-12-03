@@ -15,16 +15,28 @@ class FuelArrival extends Model
         'quantity_kg',
         'volume_liters',
         'total_price',
-        'transport_expenses',
+        'price_per_liter',
         'payment_type',
-        'price_per_liter_cashless',
-        'price_per_liter_cash',
+        'transportation_costs',
     ];
 
     protected $appends = [
         'density',
-        //        'price_per_liter'
     ];
+//    /**
+//     * The "booted" method of the model.
+//     *
+//     * @return void
+//     */
+//    protected static function booted()
+//    {
+//        static::creating(function (self $fuelArrival) {
+//            $fuelArrival->setPricePerLiter();
+//        });
+//        static::updating(function (self $fuelArrival) {
+//            $fuelArrival->setPricePerLiter();
+//        });
+//    }
 
     protected function casts(): array
     {
@@ -33,11 +45,12 @@ class FuelArrival extends Model
             'quantity_kg' => 'decimal:3',
             'volume_liters' => 'decimal:3',
             'density' => 'decimal:4',
-            'price_per_liter_cashless' => 'decimal:2',
-            'price_per_liter_cash' => 'decimal:2',
             'total_price' => 'decimal:2',
             'transport_expenses' => 'decimal:2',
+            'price_per_liter' => 'decimal:2',
             'payment_type' => PaymentType::class,
+            'transportation_costs' => 'decimal:2',
+
         ];
     }
 
@@ -58,5 +71,10 @@ class FuelArrival extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    public function setPricePerLiter(): void
+    {
+        $this->price_per_liter = ($this->total_price + $this->transportation_costs) / $this->volume_liters;
     }
 }

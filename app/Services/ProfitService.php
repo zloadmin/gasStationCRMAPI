@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentType;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ProfitService
 {
@@ -12,6 +14,7 @@ class ProfitService
     {
         $dateFrom = Carbon::parse($filters['date_from'])->startOfDay();
         $dateTo = Carbon::parse($filters['date_to'])->endOfDay();
+        $paymentType = isset($filters['payment_type']) ? PaymentType::from($filters['payment_type']) : null;
 
         $serviceId = $filters['service_id'] ?? null;
 
@@ -30,21 +33,23 @@ class ProfitService
         $current = $this->getPeriodData(
             $dateFrom,
             $dateTo,
-            $serviceId
+            $serviceId,
+            $paymentType
         );
 
         $previous = $this->getPeriodData(
             $previousDateFrom,
             $previousDateTo,
-            $serviceId
+            $serviceId,
+            $paymentType
         );
 
         return [
-            'summary' => $this->makeSummary(
+            'summary'     => $this->makeSummary(
                 $current['totals'],
                 $previous['totals']
             ),
-            'chart' => $current['chart'],
+            'chart'       => $current['chart'],
             'by_services' => $current['by_services'],
         ];
     }
@@ -53,19 +58,23 @@ class ProfitService
      * Получить данные за период.
      */
     private function getPeriodData(
-        Carbon $dateFrom,
-        Carbon $dateTo,
-        ?int $serviceId
-    ): array {
+        Carbon       $dateFrom,
+        Carbon       $dateTo,
+        ?int         $serviceId,
+        ?PaymentType $paymentType
+    ): array
+    {
         $query = $this->baseQuery(
             $dateFrom,
             $dateTo,
-            $serviceId
+            $serviceId,
+            $paymentType
         );
 
         // Прибыль по услугам.
         $byServices = (clone $query)
             ->select('transactions.service_id')
+//            ->select('transactions.payment_type')
             ->selectRaw('MAX(transactions.profit_service_name) as service_name')
             ->selectRaw('SUM(transactions.amount_dispensed) as volume_liters')
             ->selectRaw('SUM(transactions.profit_revenue) as revenue')
@@ -78,15 +87,15 @@ class ProfitService
             ->get()
             ->map(function ($item) {
                 return [
-                    'service_id' => (int) $item->service_id,
-                    'service_name' => $item->service_name,
+                    'service_id'    => (int)$item->service_id,
+                    'service_name'  => $item->service_name,
                     'volume_liters' => round(
-                        (float) $item->volume_liters,
+                        (float)$item->volume_liters,
                         3
                     ),
-                    'revenue' => round((float) $item->revenue, 2),
-                    'cost' => round((float) $item->cost, 2),
-                    'profit' => round((float) $item->profit, 2),
+                    'revenue'       => round((float)$item->revenue, 2),
+                    'cost'          => round((float)$item->cost, 2),
+                    'profit'        => round((float)$item->profit, 2),
                 ];
             })
             ->values()
@@ -95,8 +104,8 @@ class ProfitService
         // Общие показатели.
         $totals = [
             'revenue' => 0,
-            'cost' => 0,
-            'profit' => 0,
+            'cost'    => 0,
+            'profit'  => 0,
         ];
 
         foreach ($byServices as $item) {
@@ -116,22 +125,22 @@ class ProfitService
             ->get()
             ->map(function ($item) {
                 return [
-                    'date' => $item->date,
-                    'revenue' => round((float) $item->revenue, 2),
-                    'cost' => round((float) $item->cost, 2),
-                    'profit' => round((float) $item->profit, 2),
+                    'date'    => $item->date,
+                    'revenue' => round((float)$item->revenue, 2),
+                    'cost'    => round((float)$item->cost, 2),
+                    'profit'  => round((float)$item->profit, 2),
                 ];
             })
             ->values()
             ->toArray();
 
         return [
-            'totals' => [
+            'totals'      => [
                 'revenue' => round($totals['revenue'], 2),
-                'cost' => round($totals['cost'], 2),
-                'profit' => round($totals['profit'], 2),
+                'cost'    => round($totals['cost'], 2),
+                'profit'  => round($totals['profit'], 2),
             ],
-            'chart' => $chart,
+            'chart'       => $chart,
             'by_services' => $byServices,
         ];
     }
@@ -140,10 +149,12 @@ class ProfitService
      * Базовый запрос транзакций.
      */
     private function baseQuery(
-        Carbon $dateFrom,
-        Carbon $dateTo,
-        ?int $serviceId
-    ): Builder {
+        Carbon       $dateFrom,
+        Carbon       $dateTo,
+        ?int         $serviceId,
+        ?PaymentType $paymentType
+    ): Builder
+    {
         return DB::table('transactions')
             ->whereBetween('transactions.remote_created_at', [
                 $dateFrom,
@@ -155,9 +166,15 @@ class ProfitService
             ->whereNotNull('transactions.profit_profit')
             ->when(
                 $serviceId,
-                fn (Builder $query) => $query->where(
+                fn(Builder $query) => $query->where(
                     'transactions.service_id',
                     $serviceId
+                )
+            )->when(
+                $paymentType,
+                fn(Builder $query) => $query->where(
+                    'transactions.payment_type',
+                    $paymentType->value
                 )
             );
     }
@@ -173,8 +190,8 @@ class ProfitService
 
         return [
             'revenue' => $revenue,
-            'cost' => $cost,
-            'profit' => $profit,
+            'cost'    => $cost,
+            'profit'  => $profit,
 
             'profitability' => $revenue > 0
                 ? round(($profit / $revenue) * 100, 2)
@@ -185,11 +202,11 @@ class ProfitService
                     $current['revenue'],
                     $previous['revenue']
                 ),
-                'cost' => $this->calculateChange(
+                'cost'    => $this->calculateChange(
                     $current['cost'],
                     $previous['cost']
                 ),
-                'profit' => $this->calculateChange(
+                'profit'  => $this->calculateChange(
                     $current['profit'],
                     $previous['profit']
                 ),
