@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\FiscalizationController;
 use App\Http\Controllers\Api\FuelArrivalController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\TransactionController;
+use App\Http\Controllers\BalanceController;
 use App\Http\Controllers\ProfitController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +17,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/services', [ServiceController::class, 'index']);
     Route::get('/profit', [ProfitController::class, 'index']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::get('/balances', [BalanceController::class, 'index']);
+
 });
+
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout']);
