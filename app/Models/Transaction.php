@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\PaymentType;
 use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -127,5 +129,11 @@ class Transaction extends Model
         return $this->printed ? $arrival->price_per_liter_cashless : $arrival->price_per_liter_cash;
     }
 
+    #[Scope]
+    protected function selfCollectionAble(Builder $query): Builder
+    {
+        return $query->where('payment_type', PaymentType::Cash)
+            ->where('printed', true);
+    }
 
 }

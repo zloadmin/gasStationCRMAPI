@@ -21,7 +21,7 @@ class UsrbbSynchronizer extends Command
     public function handle(UsrbbClient $client)
     {
 
-        $isFull = $this->option('full') || now()->startOfDay()->diffInMinutes(now()) == 0;;
+        $isFull = $this->option('full') || now()->startOfDay()->diffInMinutes(now()) == 0;
         $client->loginIsNeeded();
 
         if ($isFull) {

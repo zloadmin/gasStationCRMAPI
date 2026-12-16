@@ -40,7 +40,7 @@ return new class extends Migration
             $table->decimal('amount_dispensed', 12, 2)->nullable(); // Litres actually pumped
 
 
-            $table->boolean('printed')->default(false);
+            $table->boolean('printed')->default(false)->index();
             $table->boolean('sync')->default(false);
             $table->boolean('no_troubles')->default(true);
             $table->boolean('approved')->default(false);
@@ -59,7 +59,7 @@ return new class extends Migration
 
 
             // fuel_arrival table data
-            $table->enum('payment_type', PaymentType::values());
+            $table->enum('payment_type', PaymentType::values())->index();
             $table->decimal('fuel_arrival_price_per_liter', 14)->nullable();
 
             // profit calc
